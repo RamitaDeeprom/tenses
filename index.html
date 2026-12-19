@@ -67,6 +67,7 @@ h1 span:after{border-color:var(--lav)}
 @media(max-width:730px){#portrait{width:44px;height:44px}.brand{gap:8px}}
 @media(max-width:390px){nav{justify-content:center}.tools{margin:2px auto 6px;width:100%;justify-content:center}}
 @media print{body,.side{background:white}#portrait{height:44px;width:44px}.card{background:var(--paper)}}
+dialog .uses{list-style:none;padding:0} .uses li{background:var(--paper);border:1px solid var(--tone);border-radius:12px;padding:12px;margin:12px 0}.uses small{display:block;color:var(--c);margin-bottom:8px}.uses div[lang=th]{color:#526078;font-size:14px}.uses .timeline{height:54px}.uses strong{color:var(--c)}dialog .uses .event{animation-iteration-count:1}#close{position:sticky;top:0;float:right;z-index:3}dialog:has(.uses){padding:18px}article .formula+p{font-size:13px}
 </style>
 <header><nav><div class="brand"><img alt="" id="portrait"><div><strong lang="th">ระหว่างใจเติบโต</strong><small>@bloom_between by Tingting</small></div></div><div class="tools"><button id="compare"></button><div class="switch"><button id="en">EN</button><button id="th">ไทย</button></div></div></nav></header>
 <div class="hint" role="status"></div>
@@ -112,6 +113,62 @@ function timeline(i){
 let r=[89,150,251][i%3],dots=[[69],[42,96,150,204,258],[228],[],[],[],[29,60],[52,103],[181,215],[],[],[]][i],range=[,,, [38,121],[95,205],[190,279],,,,[21,89],[47,150],[177,251]][i]
 return '<svg class="timeline" viewBox="0 0 300 50" role="img" aria-label="'+lessons[i][+thai]+'"><path d="M6 23H294m-6-5 6 5-6 5" stroke="#9da4bb" fill="none" stroke-width="1.6"/><path d="M150 5V35" stroke="#737c99" stroke-width="1.6" stroke-dasharray="3 3"/><text x="150" y="48" font-size="11" font-weight="600" fill="#69728e" text-anchor="middle">'+tr("NOW","ตอนนี้")+'</text><g class="event" fill="#BF6144">'+dots.map(x=>'<circle cx="'+x+'" cy="23" r="5.6"/>').join('')+(range?'<rect x="'+range[0]+'" y="18" rx="5" height="10" width="'+(range[1]-range[0])+'"/>':'')+'</g>'+(i>=3?'<circle cx="'+r+'" cy="23" r="6" fill="#365D86" stroke="white" stroke-width="1.3"/>':'')+'</svg>'
 }
+const situations=`
+Finished past event|เหตุการณ์ที่จบแล้วในอดีต|I finished the report yesterday.|ฉันทำรายงานเสร็จเมื่อวาน|75
+Former habit|สิ่งที่เคยทำเป็นประจำแต่เลิกแล้ว|I walked to school every day as a child.|ตอนเด็กฉันเดินไปโรงเรียนทุกวัน|25 50 75 100
+Sequence of events|เหตุการณ์ที่เกิดตามลำดับ|I woke up, got dressed and left.|ฉันตื่นนอน แต่งตัว แล้วออกจากบ้าน|35 78 120
+/
+Regular habit|กิจวัตรที่ทำซ้ำ|I jog every morning.|ฉันวิ่งเหยาะ ๆ ทุกเช้า|30 70 110 190 230 270
+General truth|ข้อเท็จจริงทั่วไป|Earth orbits the Sun.|โลกโคจรรอบดวงอาทิตย์|10-290
+Scheduled event|อนาคตตามตารางเวลา|The train leaves at six tomorrow.|รถไฟออกหกโมงพรุ่งนี้|240
+/
+Prediction|คาดการณ์อนาคต|I think it will rain tomorrow.|ฉันคิดว่าพรุ่งนี้ฝนจะตก|243
+Decision made now|ตัดสินใจตอนพูด|The phone is ringing. I’ll answer it.|โทรศัพท์ดัง เดี๋ยวฉันรับเอง|178 @150
+Promise|ให้คำสัญญา|I promise I’ll call you tonight.|ฉันสัญญาว่าคืนนี้จะโทรหาเธอ|250 @150
+/
+In progress at a past time|กำลังทำอยู่ ณ เวลาหนึ่งในอดีต|I was reading at eight last night.|สองทุ่มเมื่อคืนฉันกำลังอ่านหนังสืออยู่|25-129 @80
+Interrupted action|กำลังทำอยู่แล้วมีเหตุการณ์แทรก|I was cooking when the doorbell rang.|ฉันกำลังทำอาหารอยู่ตอนที่กริ่งประตูดัง|22-112 /98
+Two simultaneous activities|สองกิจกรรมที่ดำเนินพร้อมกัน|I was studying while my sister was watching TV.|ฉันกำลังอ่านหนังสือขณะที่พี่สาวกำลังดูทีวี|18-118 +40-130
+/
+Happening now|กำลังทำอยู่ตอนนี้|I’m writing an email now.|ตอนนี้ฉันกำลังเขียนอีเมล|104-190 @150
+Temporary situation|สถานการณ์ชั่วคราว|I’m staying with a friend this week.|สัปดาห์นี้ฉันพักอยู่กับเพื่อน|46-248 @150
+Future arrangement|นัดหมายล่วงหน้าไว้แล้ว|We’re meeting our tutor tomorrow.|พรุ่งนี้เรามีนัดกับติวเตอร์|211-254
+/
+In progress at a future time|จะกำลังทำอยู่ ณ เวลาในอนาคต|At noon tomorrow, I’ll be flying to Seoul.|เที่ยงพรุ่งนี้ฉันคงกำลังบินไปโซล|176-276 @225
+Expected course of events|สิ่งที่คาดว่าจะเกิดขึ้นตามปกติ|The guests will be arriving soon.|อีกไม่นานแขกก็คงจะทยอยมาถึง|170-213
+/
+Earlier past action|ทำเสร็จก่อนอีกเหตุการณ์ในอดีต|I had eaten before the train arrived.|ฉันกินข้าวเสร็จก่อนรถไฟมาถึง|43 @115
+State up to a past event|สภาพที่เป็นต่อเนื่องจนถึงจุดหนึ่งในอดีต|She had owned the shop for years before she sold it.|เธอเป็นเจ้าของร้านมาหลายปีก่อนขายไป|14-115 @115
+/
+Present result|เหตุการณ์ในอดีตที่ยังส่งผลตอนนี้|I’ve lost my keys, so I can’t get in.|ฉันทำกุญแจหาย ตอนนี้เลยเข้าบ้านไม่ได้|63 ~63-150 @150
+Experience up to now|ประสบการณ์หรือเหตุการณ์ซ้ำจนถึงตอนนี้|I’ve visited Japan three times.|ฉันเคยไปญี่ปุ่นสามครั้งแล้ว|24 72 117 @150
+Continuing state|สภาพที่เริ่มในอดีตและยังเป็นอยู่|I’ve known her since 2018.|ฉันรู้จักเธอมาตั้งแต่ปี 2018|18-150 @150
+Very recent event|เหตุการณ์ที่เพิ่งเกิดขึ้น|He’s just left.|เขาเพิ่งออกไปเมื่อกี้|134 @150
+/
+Finished by a deadline|จะเสร็จภายในเวลาที่กำหนด|I’ll have submitted the report by Friday.|ฉันจะส่งรายงานเรียบร้อยภายในวันศุกร์|215 @258
+Duration by a future point|ระยะเวลาที่จะครบเมื่อถึงจุดหนึ่งในอนาคต|By June, we’ll have known each other for ten years.|พอถึงเดือนมิถุนายน เราจะรู้จักกันครบสิบปี|26-245 @245
+/
+Duration before a past event|ทำต่อเนื่องมานานเท่าไรก่อนอีกเหตุการณ์ในอดีต|I had been studying for two hours when the exam began.|ฉันอ่านหนังสือมาได้สองชั่วโมงตอนที่การสอบเริ่มขึ้น|15-121 @121
+Cause of a past result|กิจกรรมก่อนหน้าที่อธิบายผลในอดีต|She was tired because she had been running.|ตอนนั้นเธอเหนื่อยเพราะเพิ่งวิ่งมา|29-94 @119
+/
+Still in progress|เริ่มทำในอดีตและยังทำอยู่|I’ve been waiting for an hour and I’m still here.|ฉันรอมาหนึ่งชั่วโมงแล้วและยังรออยู่|36-150 @150
+Recent activity with a visible result|เพิ่งหยุดทำและยังเห็นผลอยู่|He’s been painting. There’s paint on his hands.|เขาเพิ่งทาสีมา มือยังเปื้อนสีอยู่เลย|52-132 @150
+/
+Duration by a future time|จะทำต่อเนื่องครบระยะเวลาหนึ่งในอนาคต|By next May, I’ll have been teaching here for five years.|พอถึงเดือนพฤษภาคมปีหน้า ฉันจะสอนที่นี่มาครบห้าปี|24-255 @255
+Ongoing activity at a future checkpoint|เมื่อถึงเวลานั้นจะทำมานานเท่าไรและยังทำต่อ|By noon, we’ll have been driving for three hours, with two more to go.|พอถึงเที่ยงเราจะขับรถมาแล้วสามชั่วโมง และยังต้องขับต่ออีกสองชั่วโมง|169-282 @232
+`.trim().split('\n/\n').map(group=>group.split('\n').map(row=>row.split('|')))
+function uses(i){
+return '<ol class="uses">'+situations[i].map(([en,th,s,t,plot],n)=>{
+const shapes=plot.split(' ').map(token=>{
+const kind=token[0], [x,y]=token.replace(/^\D/,'').split('-').map(Number)
+if(kind==='/')return '<path stroke="#365D86" stroke-width="4" d="M'+(x-6)+' 35l12-25"/>'
+if(y)return '<path d="M'+x+' '+(kind==='+'?34:22)+' H'+y+'" stroke="#BF6144" stroke-linecap="round" '+(kind==='~'?'stroke-dasharray="2 5" stroke-width="2"':'stroke-width="7"')+'/>'
+return '<circle cx="'+x+'" cy="22" r="5.5" stroke="white" fill="'+(kind==='@'?'#365D86':'#BF6144')+'"/>'
+}).join('')
+return '<li><strong>'+(n+1)+'. '+tr(en,th)+'</strong><small>'+tr(th,en)+'</small><div lang="en">'+s+'</div><div lang="th">'+t+'</div><svg role="img" aria-label="'+tr(en,th)+'" class="timeline" viewBox="0 0 300 55"><path d="M5 22H295l-6-5m6 5-6 5M150 2V40" fill="none" stroke="#8894a4"/><g class="event">'+shapes+'</g><g text-anchor="middle" font-size="11" fill="#33415c"><text x="28" y="53">'+tr('Past','อดีต')+'</text><text x="150" y="53">'+tr('Now','ตอนนี้')+'</text><text x="270" y="53">'+tr('Future','อนาคต')+'</text></g></svg></li>'
+}).join('')+'</ol>'
+}
+
 function card(i,detail=false){
 let v=$('#verb').value,[past,pp,ing,t]=({work:['worked','worked','working','ทำงาน'],study:['studied','studied','studying','อ่านหนังสือ'],write:['wrote','written','writing','เขียนหนังสือ']})[v]
 let verb=[past,v,'will '+v,'was '+ing,'am '+ing,'will be '+ing,'had '+pp,'have '+pp,'will have '+pp,'had been '+ing,'have been '+ing,'will have been '+ing][i]
@@ -119,7 +176,7 @@ let [aux,...rest]=i<2?[i?'do':'did',v]:verb.split(' '), l=lessons[i],name=times[
 let end=(i>=6&&i<=8?' there ':' ')+l[2],translation='ฉัน'+['','','จะ','กำลัง','กำลัง','จะกำลัง','','','จะ','','','จะ'][i]+t+(i>=6&&i<=8?'ที่นั่น':'')+l[3]
 let body='<span class="formula">S + '+forms[i]+'</span><span class="example" lang="en">I <b>'+verb+'</b>'+end+'.</span>'
 if(!detail)return '<button class="card '+cls+'" data-id="'+i+'"><strong>'+name+'</strong><span class="expand" aria-hidden="true">↗</span><small>'+l[+thai]+'</small>'+body+timeline(i)+'</button>'
-return '<article class="'+cls+'"><h2>'+name+'</h2><p>'+l[+thai]+'</p>'+body.replace('class="example"','class="example" style="display:block"')+(thai?'<p>'+translation+'</p>':'')+timeline(i)+'<section>'+l[thai?5:4]+'</section><b>'+tr('Negative','ประโยคปฏิเสธ')+'</b><p>I '+aux+' not '+rest.join(' ')+end+'.</p><b>'+tr('Question','ประโยคคำถาม')+'</b><p>'+aux[0].toUpperCase()+aux.slice(1)+' I '+rest.join(' ')+end+'?</p>'+mistake(i)+'</article>'
+return '<article class="'+cls+'"><h2>'+name+'</h2><p>'+l[+thai]+'</p>'+body.slice(0,body.indexOf('</span>')+7)+'<p>'+tr('Dot = event · Bar = duration · Blue dot = reference · Slash = interruption · Dotted line = effect','จุดแดง = เหตุการณ์ · แถบแดง = ระยะเวลา · จุดฟ้า = จุดอ้างอิง · ขีดเฉียง = เหตุการณ์แทรก · เส้นประ = ผลที่ตามมา')+'</p>'+uses(i)+body.replace('class="example"','class="example" style="display:block"').slice(body.indexOf('</span>')+7)+(thai?'<p>'+translation+'</p>':'')+'<section>'+l[thai?5:4]+'</section><b>'+tr('Negative','ประโยคปฏิเสธ')+'</b><p>I '+aux+' not '+rest.join(' ')+end+'.</p><b>'+tr('Question','ประโยคคำถาม')+'</b><p>'+aux[0].toUpperCase()+aux.slice(1)+' I '+rest.join(' ')+end+'?</p>'+mistake(i)+'</article>'
 }
 
 const errors=[
