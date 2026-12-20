@@ -77,6 +77,11 @@ dialog .uses{list-style:none;padding:0} .uses li{background:var(--paper);border:
 #watch:hover,#watch:focus-visible{border-color:#67528a;box-shadow:0 3px 10px #33415c16}
 @media(max-width:650px){#watch{gap:10px;padding:11px 12px}#watch b{display:none}#watch svg{width:31px;flex:none}#watch strong{font-size:15px}#watch span:last-child{margin-left:auto}}
 @media print{#watch{display:none}}
+
+.lesson-video{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;min-height:46px;border:1px solid var(--tone);background:var(--bg);border-radius:12px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.lesson-video svg{width:26px;height:21px;flex:none}
+.lesson-video span:last-child{margin-left:auto}
+.lesson-video:hover,.lesson-video:focus-visible{border-color:var(--c);text-decoration:underline}
 </style>
 <header><nav><div class="brand"><img alt="" id="portrait"><div><strong lang="th">ระหว่างใจเติบโต</strong><small>@bloom_between by Tingting</small></div></div><div class="tools"><button id="compare"></button><div class="switch"><button id="en">EN</button><button id="th">ไทย</button></div></div></nav></header>
 <div class="hint" role="status"></div>
@@ -178,6 +183,18 @@ return '<li><strong>'+(n+1)+'. '+tr(en,th)+'</strong><small>'+tr(th,en)+'</small
 }).join('')+'</ol>'
 }
 
+
+const tenseVideos={
+  'Present Simple':'eTZlWxVDecw',
+  'Present Continuous':'4GhCsYbJnZ0',
+  'Present Perfect':'SByL-3hQ0u0',
+  'Present Perfect Continuous':'TcKs8wZA4Co'
+}
+function videoLink(name){
+ const clip=tenseVideos[name]
+ const label=clip?tr('Watch '+name+' on YouTube','ดูคลิป '+name+' บน YouTube'):tr('Watch the verb tenses overview','ดูคลิปภาพรวม Verb Tenses')
+ return '<a class="lesson-video" href="https://www.youtube.com/shorts/'+(clip||'2rFA3NSRRks')+'" target="_blank" rel="noopener noreferrer">'+$('#watch svg').outerHTML+'<span>'+label+'</span><span aria-hidden="true">↗</span></a>'
+}
 function card(i,detail=false){
 let v=$('#verb').value,[past,pp,ing,t]=({work:['worked','worked','working','ทำงาน'],study:['studied','studied','studying','อ่านหนังสือ'],write:['wrote','written','writing','เขียนหนังสือ']})[v]
 let verb=[past,v,'will '+v,'was '+ing,'am '+ing,'will be '+ing,'had '+pp,'have '+pp,'will have '+pp,'had been '+ing,'have been '+ing,'will have been '+ing][i]
@@ -185,7 +202,7 @@ let [aux,...rest]=i<2?[i?'do':'did',v]:verb.split(' '), l=lessons[i],name=times[
 let end=(i>=6&&i<=8?' there ':' ')+l[2],translation='ฉัน'+['','','จะ','กำลัง','กำลัง','จะกำลัง','','','จะ','','','จะ'][i]+t+(i>=6&&i<=8?'ที่นั่น':'')+l[3]
 let body='<span class="formula">S + '+forms[i]+'</span><span class="example" lang="en">I <b>'+verb+'</b>'+end+'.</span>'
 if(!detail)return '<button class="card '+cls+'" data-id="'+i+'"><strong>'+name+'</strong><span class="expand" aria-hidden="true">↗</span><small>'+l[+thai]+'</small>'+body+timeline(i)+'</button>'
-return '<article class="'+cls+'"><h2>'+name+'</h2><p>'+l[+thai]+'</p>'+body.slice(0,body.indexOf('</span>')+7)+'<p>'+tr('Dot = event · Bar = duration · Blue dot = reference · Slash = interruption · Dotted line = effect','จุดแดง = เหตุการณ์ · แถบแดง = ระยะเวลา · จุดฟ้า = จุดอ้างอิง · ขีดเฉียง = เหตุการณ์แทรก · เส้นประ = ผลที่ตามมา')+'</p>'+uses(i)+body.replace('class="example"','class="example" style="display:block"').slice(body.indexOf('</span>')+7)+(thai?'<p>'+translation+'</p>':'')+'<section>'+l[thai?5:4]+'</section><b>'+tr('Negative','ประโยคปฏิเสธ')+'</b><p>I '+aux+' not '+rest.join(' ')+end+'.</p><b>'+tr('Question','ประโยคคำถาม')+'</b><p>'+aux[0].toUpperCase()+aux.slice(1)+' I '+rest.join(' ')+end+'?</p>'+mistake(i)+'</article>'
+return '<article class="'+cls+'"><h2>'+name+'</h2><p>'+l[+thai]+'</p>'+videoLink(name)+body.slice(0,body.indexOf('</span>')+7)+'<p>'+tr('Dot = event · Bar = duration · Blue dot = reference · Slash = interruption · Dotted line = effect','จุดแดง = เหตุการณ์ · แถบแดง = ระยะเวลา · จุดฟ้า = จุดอ้างอิง · ขีดเฉียง = เหตุการณ์แทรก · เส้นประ = ผลที่ตามมา')+'</p>'+uses(i)+body.replace('class="example"','class="example" style="display:block"').slice(body.indexOf('</span>')+7)+(thai?'<p>'+translation+'</p>':'')+'<section>'+l[thai?5:4]+'</section><b>'+tr('Negative','ประโยคปฏิเสธ')+'</b><p>I '+aux+' not '+rest.join(' ')+end+'.</p><b>'+tr('Question','ประโยคคำถาม')+'</b><p>'+aux[0].toUpperCase()+aux.slice(1)+' I '+rest.join(' ')+end+'?</p>'+mistake(i)+'</article>'
 }
 
 const errors=[
